@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "zorns-arma3-skills",
+  "description": "Zorn's personal Claude Code skills for Arma 3 modding: in-game tests and unattended screenshots for HEMTT mods, mouth-cover compat for Immersive Cigs.",
+  "author": {
+    "name": "OverlordZorn"
+  },
+  "keywords": [
+    "arma3",
+    "sqf",
+    "hemtt",
+    "modding",
+    "testing"
+  ],
+  "repository": "https://github.com/OverlordZorn/zorns-arma3-skills"
+}
