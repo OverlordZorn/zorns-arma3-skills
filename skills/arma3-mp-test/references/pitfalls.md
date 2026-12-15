@@ -23,12 +23,22 @@ The `server.cfg` values were always used together. Which of them are strictly ne
 | A late joiner sees the old state | The command has a local effect, `remoteExec` without a JIP id | A JIP id, or a public variable the client reads on joining. The flag in the template shows it |
 | One client appears twice in the report | The Steam UID is empty in preInit | Don't keep a machine id before the UID is there (`fn_machineId.sqf`) |
 | A value is old after a teleport | Caches of the mod or its dependencies | Wait for a new value, not for a time |
+| A change is undone seconds later, only on the server | The client that created the thing sends its first state late (ACRE2: a new radio, up to 5 s) and overwrites the change | In the mod, wait until that first state is there. In the test, one case right after creating it, all others some seconds later |
+| A static object stands in another place on each machine | `setPosASL` after creating it was only seen on the machine the object is local to, the others kept the place of creation | `createVehicle` with `"CAN_COLLIDE"` at the final place. Compare `getPosASL` and `local` on every machine |
+| `selectionPosition [name, 1, "BoundingBox"]` gives zeros | A dedicated server has no visual LODs (assumed), and a client right after joining hasn't loaded the model yet | Measure the point once on a client and use fixed values |
+| The scenario loses a player after a respawn | It is a new unit, looked up by a value from the join | `EntityRespawned`, then the player's name |
 
 ## The test itself
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | PASS although nothing was tested | The test condition wasn't true in the first place | Measure the condition first and log it |
+| FAIL on every machine with the same value | The test's reference is wrong, not the mod: `getPosASL` of a model can be beside what you see of it | Before blaming the mod, compare the raw values of all machines and work out the expected one a second way |
+| The corrected check fails again | The correction was tried on one kind of machine only | Check where each value comes from on the server, a client and a late joiner |
+| A script error in a helper that worked before | Helpers are looked up at call time: a called file with its own `private _fnc_x` replaces the caller's `_fnc_x` for everything it calls | Own names in every file. Compare the `_fnc_` names before a round |
+| Script errors that only the test causes | A function made for unscheduled code is called from the scheduled scenario | `isNil { ... }` around the call, as the mod does it |
+| An object set up by the test measures a metre off | On a slope a static object without a direction is tilted, tall ones most. VR doesn't show it | `setVectorUp [0, 0, 1]` if players place it upright |
+| The test players die while they are moved | Speed and falls after `setPos` (assumed) | `allowDamage false` and no velocity during the move; an unplanned death is a FAIL of its own |
 | FAIL although the mod works | The step was shorter than the calculation it waits for | Log the course over time, wait for a change |
 | The runner stops after a successful build | PowerShell 5.1: `*>&1` with `$ErrorActionPreference = 'Stop'` turns a line on stderr into an error | Redirect only `6>&1` |
 | The player's current task jumps back to the first open one | `setTaskState "CREATED"` takes the current task away, and `setCurrentTask` does nothing for the task the game had last | Don't set `CREATED` on the current task, and set `taskNull` before every `setCurrentTask` (`fn_taskClient.sqf` does both) |
