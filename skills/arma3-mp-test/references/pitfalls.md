@@ -31,6 +31,8 @@ The `server.cfg` values were always used together. Which of them are strictly ne
 | PASS although nothing was tested | The test condition wasn't true in the first place | Measure the condition first and log it |
 | FAIL although the mod works | The step was shorter than the calculation it waits for | Log the course over time, wait for a change |
 | The runner stops after a successful build | PowerShell 5.1: `*>&1` with `$ErrorActionPreference = 'Stop'` turns a line on stderr into an error | Redirect only `6>&1` |
+| The player's current task jumps back to the first open one | `setTaskState "CREATED"` takes the current task away, and `setCurrentTask` does nothing for the task the game had last | Don't set `CREATED` on the current task, and set `taskNull` before every `setCurrentTask` (`fn_taskClient.sqf` does both) |
+| A question counts as passed although nobody answered | The player did all steps, and the report took that for the result | Steps only prove that the task was done; the report says OPEN |
 | `hemtt` reports an invalid checksum for the mission PBO | Files not sorted by name | The packer sorts them, also `scenario.txt` |
 
 ## Radio mods (ACRE2)
