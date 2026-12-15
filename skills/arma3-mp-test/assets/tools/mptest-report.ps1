@@ -21,6 +21,7 @@
     .\tools\mptest-report.ps1
     .\tools\mptest-report.ps1 C:\rpts\server.rpt, C:\rpts\client1.rpt, C:\rpts\client2.rpt
     .\tools\mptest-report.ps1 C:\rpts -Timeline
+    .\tools\mptest-report.ps1 -Mission test.VR        # the tasks of the singleplayer test mission
     .\tools\mptest-report.ps1 C:\rpts -Session S20261212T140100
 #>
 param(
@@ -33,14 +34,16 @@ param(
     [switch] $AllSessions,
     # Also print every merged line, not only the summary.
     [switch] $Timeline,
+    # The mission in .hemtt\missions with the tag and the test titles. Default: mptest.<world>.
+    [string] $Mission = 'mptest.*',
     # Where to write the markdown report. Default: next to the first RPT.
     [string] $Report = ''
 )
 
 $ErrorActionPreference = 'Stop'
 # the tag and the test titles come from the mission
-$missionDir = @(Get-ChildItem -Path (Join-Path $PSScriptRoot '..\.hemtt\missions') -Directory -Filter 'mptest.*' -ErrorAction SilentlyContinue)[0].FullName
-if (-not $missionDir) { Write-Host 'No mission .hemtt\missions\mptest.<world>' -ForegroundColor Red; exit 1 }
+$missionDir = @(Get-ChildItem -Path (Join-Path $PSScriptRoot '..\.hemtt\missions') -Directory -Filter $Mission -ErrorAction SilentlyContinue)[0].FullName
+if (-not $missionDir) { Write-Host "No mission .hemtt\missions\$Mission" -ForegroundColor Red; exit 1 }
 if ([IO.File]::ReadAllText((Join-Path $missionDir 'description.ext')) -notmatch '(?m)^\s*mptest_logTag\s*=\s*"([^"]+)"') {
     Write-Host 'No mptest_logTag in description.ext' -ForegroundColor Red; exit 1
 }

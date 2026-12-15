@@ -1,6 +1,6 @@
 ---
 name: arma3-mp-test
-description: Test an Arma 3 mod in multiplayer - an unattended round on one PC with a local dedicated server and two game clients (locality, join in progress, remoteExec), and a round with real players whose checklist is in the game as map tasks. Contains a template mission (.hemtt\missions\mptest.<world>) and the runners tools\mptest-local.ps1, mptest-pack.ps1 and mptest-report.ps1, which merge the RPTs of the server and all clients into one verdict. Use when a feature has to work on a dedicated server or for late joiners, when a singleplayer autotest can't show the bug, when preparing a test session with other players, when adding the setup to a mod, or when a client hangs while joining a local server.
+description: Test an Arma 3 mod in multiplayer - an unattended round on one PC with a local dedicated server and two game clients (locality, join in progress, remoteExec), and a round with real players whose checklist is in the game as map tasks. Contains a template mission (.hemtt\missions\mptest.<world>) and the runners tools\mptest-local.ps1, mptest-pack.ps1 and mptest-report.ps1, which merge the RPTs of the server and all clients into one verdict. The same in-game task list also works in the singleplayer test mission. Use when a feature has to work on a dedicated server or for late joiners, when a singleplayer autotest can't show the bug, when preparing a test session with other players, when a singleplayer test mission needs a checklist of what to look at, when adding the setup to a mod, or when a client hangs while joining a local server.
 ---
 
 # Arma 3 multiplayer test
@@ -72,6 +72,10 @@ Pitfalls from real rounds, and what this setup can't show: `references/pitfalls.
 ## Round with real players
 
 How to write the tasks, prepare the session and read the result: `references/player-round.md`.
+
+## The tasks in singleplayer
+
+The same task list works in the normal test mission (`test.VR`), for everything one person has to see, hear or click: `references/singleplayer-tasks.md`.
 
 ## After a round
 
