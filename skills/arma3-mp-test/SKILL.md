@@ -1,6 +1,6 @@
 ---
 name: arma3-mp-test
-description: Test an Arma 3 mod in multiplayer - an unattended round on one PC with a local dedicated server and two game clients (locality, join in progress, remoteExec), and a round with real players whose checklist is in the game as map tasks. Contains a template mission (.hemtt\missions\mptest.<world>) and the runners tools\mptest-local.ps1, mptest-pack.ps1 and mptest-report.ps1, which merge the RPTs of the server and all clients into one verdict. The same in-game task list also works in the singleplayer test mission. Use when a feature has to work on a dedicated server or for late joiners, when a singleplayer autotest can't show the bug, when preparing a test session with other players, when a singleplayer test mission needs a checklist of what to look at, when adding the setup to a mod, or when a client hangs while joining a local server.
+description: Test an Arma 3 mod in multiplayer - an unattended round on one PC with a local dedicated server and two game clients (locality, join in progress, remoteExec), and a round with real players whose checklist is in the game as map tasks. Explains the mission .hemtt\missions\mptest.<world> and the runners tools\mptest-local.ps1, mptest-pack.ps1 and mptest-report.ps1, which merge the RPTs of the server and all clients into one verdict. The same in-game task list also works in the singleplayer test mission. Use when a feature has to work on a dedicated server or for late joiners, when a singleplayer autotest can't show the bug, when preparing a test session with other players, when a singleplayer test mission needs a checklist of what to look at, when adding the setup to a mod, or when a client hangs while joining a local server.
 ---
 
 # Arma 3 multiplayer test
@@ -26,19 +26,17 @@ Do the local round first. What a singleplayer run can show belongs into the auto
 
 Nothing of it ships in the mod.
 
+The template ([ZRN-Mod-Template](https://github.com/OverlordZorn/ZRN-Mod-Template)) carries all of it; this skill only explains it. Change the framework and the runners there, not in a mod.
+
 ## Add it to a mod
 
-1. Copy `assets\mptest.VR\` to `.hemtt\missions\` and `assets\tools\*.ps1` to `tools\`. Another map: rename the folder (`mptest.Altis`) and place the units again in 3DEN. Only one `mptest.*` folder per mod.
-2. In `description.ext`: names and `mptest_logTag`. The report reads the tag from there.
+A mod made from the template has it. Otherwise:
+
+1. From the template, copy `.hemtt\missions\mptest.VR\`, `tools\mptest-*.ps1` and the `[mptest]` profile of `.hemtt\launch.toml`. For the singleplayer tasks also everything in `test.VR` except `mission.sqm`. Another map: rename the folder (`mptest.Altis`) and place the units again in 3DEN. Only one `mptest.*` folder per mod.
+2. Names and `mptest_logTag` in both `description.ext` (the template's placeholder is `~PREFIX~`). The report reads the tag from there.
 3. In `mptest-local.ps1`: the Workshop IDs of the mods yours needs (`-Workshop`). They have to be installed.
-4. Launch profile in `.hemtt\launch.toml`:
-   ```toml
-   # Multiplayer test mission in the editor:  hemtt launch default mptest
-   [mptest]
-   mission = "mptest.VR"
-   ```
-5. Run the local round **before** changing the example. The flag example has to be green on your machine first: then a later failure is yours.
-6. Replace the flag: `fn_tests.sqf`, `stringtable.xml`, `fn_scenario.sqf`, `fn_scenarioClient.sqf`. Search for `CHANGE`.
+4. Run the local round **before** changing the example. The flag example has to be green on your machine first: then a later failure is yours.
+5. Replace the flag: `fn_tests.sqf`, `stringtable.xml`, `fn_scenario.sqf`, `fn_scenarioClient.sqf`. Search for `CHANGE`.
 
 ## Run the local round
 
