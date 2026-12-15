@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "zorns-arma3-skills",
-      "description": "Zorn's personal Claude Code skills for Arma 3 modding: in-game tests and unattended screenshots for HEMTT mods, mouth-cover compat for Immersive Cigs.",
+      "description": "Zorn's personal Claude Code skills for Arma 3 modding: in-game tests, multiplayer tests and unattended screenshots for HEMTT mods, mouth-cover compat for Immersive Cigs.",
       "source": "./",
       "category": "development"
     }
