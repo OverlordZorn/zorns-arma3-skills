@@ -37,6 +37,7 @@ Mission config a suite reads (`missionConfigFile`) goes into the autotest missio
 
 ## Which terrain
 VR is the template's default: loads fastest, nothing in the way. A mod may run its autotest on a real terrain instead - rename the mission (`autotest.Altis`), point the `[autotest]` profile at it and keep everything else the same. ZEIC does: its collision check (a unit placed on a box) passes on Altis and fails on VR every time, and its old self test ran on Altis.
+VR is flat: what slides, tilts or lies on the ground needs a slope on a real terrain too.
 
 ## More than one mission
 For a second environment (e.g. Altis for stress tests on real buildings, ZEIC):

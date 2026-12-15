@@ -35,8 +35,9 @@ A mod made from the template has it. Otherwise:
 1. From the template, copy `.hemtt\missions\mptest.VR\`, `tools\mptest-*.ps1` and the `[mptest]` profile of `.hemtt\launch.toml`. For the singleplayer tasks also everything in `test.VR` except `mission.sqm`. Another map: rename the folder (`mptest.Altis`) and place the units again in 3DEN. Only one `mptest.*` folder per mod.
 2. Names and `mptest_logTag` in both `description.ext` (the template's placeholder is `~PREFIX~`). The report reads the tag from there.
 3. In `mptest-local.ps1`: the Workshop IDs of the mods yours needs (`-Workshop`). They have to be installed.
-4. Run the local round **before** changing the example. The flag example has to be green on your machine first: then a later failure is yours.
-5. Replace the flag: `fn_tests.sqf`, `stringtable.xml`, `fn_scenario.sqf`, `fn_scenarioClient.sqf`. Search for `CHANGE`.
+4. If CI checks the stringtables (`.github\workflows\validate_stringtable.yml`): leave out the missions, `exclude: |` with the line `.hemtt/missions/*`. Their keys start with `STR_mptest_`, not with the mod's prefix, and every one would be an error. The addons stay checked.
+5. Run the local round **before** changing the example. The flag example has to be green on your machine first: then a later failure is yours.
+6. Replace the flag: `fn_tests.sqf`, `stringtable.xml`, `fn_scenario.sqf`, `fn_scenarioClient.sqf`. Search for `CHANGE`.
 
 ## Run the local round
 
@@ -61,9 +62,33 @@ Order matters: **empty server → client 1 → change something → client 2 joi
 - The server leads. `[_unit, "action", [arguments]] call _fnc_ask` runs one step on a client and waits, always with a time limit.
 - Wait for the client's own signal (`mptest_clientUp`), never for a fixed time after the join.
 - Compare what **each** client sees with what the server thinks.
+- A player who leaves: `"STOP client2" call _fnc_runner`. The runner closes that client and doesn't count it as a crash. Then wait until the server has one player less, and send that client nothing more.
 - **Check the test conditions first.** If the test is "they only reach each other with the feature", measure without it before. Otherwise a PASS says nothing.
 - Log raw values and their course over time, not only PASS or FAIL. A bare FAIL costs another whole round.
 - For every bug you fix, keep one fixed case, switched on with `-Options` if it is slow.
+
+### A round for one feature
+
+A big feature gets its own round instead of making every round longer:
+
+1. Its steps go into a file of their own, e.g. `fn_scenarioFeature.sqf`, declared in `description.ext`. It takes `"before"` (before client 2 joins: build up what the late joiner has to see) or `"after"`.
+2. `fn_scenario.sqf` calls it behind a word from `-Options`:
+
+```sqf
+private _feature = "feature" in mptest_options;
+if ( _feature ) then { "before" call mptest_fnc_scenarioFeature };
+// ... "START client2", client 2 is ready ...
+if ( _feature ) exitWith {
+    "after" call mptest_fnc_scenarioFeature;
+    "DONE" call _fnc_runner;
+};
+```
+
+3. Run it with `.\tools\mptest-local.ps1 -Options feature`. A second word picks a part of it: `-Options feature, short`. The runner stays the template's; list the words in the mod's docs.
+
+- What changed last comes first, and the round ends there if that fails. The rest would have to run again anyway.
+- The file is called from `fn_scenario.sqf`, so it can use its helpers (`_fnc_ask`, `_fnc_check`, `_player1`). It must not reuse their names for its own, see the pitfalls.
+- After a change to the test itself, a green round from before no longer counts for that check. Say so in the PR.
 
 Pitfalls from real rounds, and what this setup can't show: `references/pitfalls.md`.
 

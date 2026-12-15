@@ -10,5 +10,6 @@
 | A test that "worked yesterday" now fails with old behaviour | The file-patching junction points at another worktree | See `shared-machine.md`. |
 | False FAILED with errors you never wrote | Another game ran at the same time; the runner read its RPT | One game at a time, see `shared-machine.md`. |
 | Very slow terrain init, timeouts | GPU shared with a local LLM or a second game | Wait for a free GPU, see `shared-machine.md`. |
+| Objects are still counted right after `deleteVehicle` | They are gone in the next frame | `autotest_fnc_waitFor` with a short timeout before `count allMissionObjects ...`. |
 | Informational counts vary between runs (e.g. "N units without items") | Randomised loadouts in some mods | Log them (`autotest_fnc_log`), don't check them. |
 | `git status` shows `mission.sqm` and `script_version.hpp` changed after a run | The game re-saves `mission.sqm` (Category1 -> Category0); hemtt bumps BUILD | Discard the `mission.sqm` change. Handle BUILD as the shared rules say. |
