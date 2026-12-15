@@ -22,3 +22,7 @@ For automatic updates, open `/plugin`, go to **Marketplaces**, select `zorns-arm
 ## Changing a skill
 
 Edit it here, not in a copy inside a mod repository. This repository is public: no private paths, names or credentials.
+
+## License
+
+[MIT](LICENSE)

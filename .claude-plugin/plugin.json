@@ -12,5 +12,6 @@
     "modding",
     "testing"
   ],
-  "repository": "https://github.com/OverlordZorn/zorns-arma3-skills"
+  "repository": "https://github.com/OverlordZorn/zorns-arma3-skills",
+  "license": "MIT"
 }
