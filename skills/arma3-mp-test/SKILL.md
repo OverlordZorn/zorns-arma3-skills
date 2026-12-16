@@ -54,6 +54,16 @@ Read `references/shared-machine.md` of the skill `arma3-autotest` first: one Arm
 - The verdict is the last line, exit code 0 or 1. Script errors count.
 - RPTs and the report are in `.hemttout\mptest-local\<time>\`. Read the report, then the RPT at the failed line.
 - The runner closes only what it started, and removes its mission from `MPMissions`.
+- **Watch the start:** run `scripts\watch-start.ps1 -Root <checkout> -Multiplayer` of the skill `arma3-autotest` in the background next to the runner. It ends the round at once when client 1 has no Steam, and after 3 minutes when it isn't in the mission.
+
+### Which parts
+
+The rules are in `references/which-tests.md` of the skill `arma3-autotest`, with a checklist to go through before asking for the slot. For rounds:
+
+- A round can't start at the failed step, each step needs the ones before it. Leave out whole parts instead (`-Options`, the mod's own switches, `-StopAt`).
+- To confirm a fix, run the smallest part that has the failed check. If the fix touches an addon that others need, run the parts of those too.
+- The final round before the merge has every related part, without the words that shorten it. All parts run every few merges and before every release.
+- **A shortened round isn't marked as partial.** It says PASSED, and the parts left out are only counted as open. Name the options with every verdict.
 
 ## Write a scenario
 

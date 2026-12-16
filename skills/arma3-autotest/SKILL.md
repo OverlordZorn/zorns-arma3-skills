@@ -30,6 +30,7 @@ Arma is one shared slot on the machine. Read `references/shared-machine.md` befo
 - No `-Quick` when other worktrees may have launched: the file-patching junction may point at another checkout.
 - Warn the user right before suites that need window focus or the mouse.
 - Asset-only changes get no Arma run (`hemtt check` + CI).
+- Go through the checklist "Before you ask for the slot" in `references/which-tests.md`: about half of the repeats come from the test, not from the mod.
 
 ## Running tests
 
@@ -47,7 +48,8 @@ Run from the repo root (PowerShell):
 
 The template runner (since the shared-machine PR) refuses while Arma runs or an Ollama model is loaded, waits with `-WaitMinutes` (random delay + second check built in; `-NoGpuCheck` skips Ollama), builds instead of `-Quick` when the junction points at another checkout, and reads the RPT matching its own game's start time. A mod on an older template sync lacks this: use the wait loop from `references/shared-machine.md`.
 
-- **Run only the relevant suites while working, all of them before a PR.** During a feature, use `-Suite` with the suites that test it (and the ones it could break); full runs with the big suites take many minutes. Before opening or updating a PR, run without `-Suite` - a partial PASSED is not a PASSED for the PR. The big modset (heavy mod packs, 15-27 min load) only when the change touches presets, compats or class inheritance; the table is in `references/shared-machine.md`.
+- **Which suites: read `references/which-tests.md`.** While working, only what failed or whose pass has expired (`-Suite`). The final run before the merge has every related suite: those of the changed addons and of every addon that needs them. All suites run every few merges on `main` and before every release. The big modset (heavy mod packs, 15-27 min load) only when the change touches presets, compats or class inheritance.
+- **Watch the start:** run `scripts\watch-start.ps1 -Root <checkout>` of this skill in the background next to the runner. It stops the game when no test has started after 2 minutes.
 - A `-Suite` run says so: the verdict reads `Verdict: PASSED (PARTIAL: only cough) - ...` in yellow (FAILED stays red), the RPT's INIT line starts with `PARTIAL run:` and the DONE line ends with `- partial: <suites>`. Test ids stay the same as in a full run (T09.01 is still T09.01). An unknown suite name stops the runner before the launch and lists the suites.
 - How it works: the runner writes the names to the mission's `suites.txt` (gitignored), `init.sqf` reads it and passes it to `autotest_fnc_runAll`, and the runner deletes the file after the run (also on Ctrl+C, and before any run without `-Suite`). A manual `hemtt launch default autotest` therefore runs all suites.
 - Always use the runner to get a verdict - don't read the RPT by hand. The last line is `Verdict: PASSED` or `Verdict: FAILED`; exit code 0/1. Script errors count: the runner puts each one on the test that was running and fails that test.
