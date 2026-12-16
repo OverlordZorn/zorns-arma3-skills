@@ -45,8 +45,9 @@ Why it matters: the runner reads the newest RPT written after its start. Two gam
 | Situation | Run |
 |---|---|
 | Asset-only change (textures, models, stringtable) | No Arma run: `hemtt check` + CI. Batch the visual review into one shots run later. |
-| Working on a feature | `-Suite` with the suites it touches and the ones it could break, on the default modset. |
-| Before opening or updating a PR | All suites, no `-Suite`. A yellow `PASSED (PARTIAL ...)` is never a PR verdict. |
+| Working on a feature | `-Suite` with the suites that failed or whose pass has expired, on the default modset. See `which-tests.md`. |
+| Final run before the merge | `-Suite` with every related suite. A yellow `PASSED (PARTIAL ...)` is fine if it names all of them. |
+| Every few merges on `main`, and before every release | All suites, no `-Suite`. |
 | PR touches presets, faction/mod compat, class inheritance | All suites on the big modset (e.g. `all`) - it can take 15-27 min just to load; the runner's timeout counts from launch. |
 | Narrowing down a failure | Single mod profiles. |
 | Focus-dependent suites (mouse, screen) | Only when their code changes, once before merge, user warned. |
