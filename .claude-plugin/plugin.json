@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "zorns-arma3-skills",
-  "description": "Zorn's personal Claude Code skills for Arma 3 modding: in-game tests, multiplayer tests and unattended screenshots for HEMTT mods, mouth-cover compat for Immersive Cigs.",
+  "description": "Zorn's personal Claude Code skills for Arma 3 modding: in-game tests, multiplayer tests and unattended screenshots for HEMTT mods, models built from code, mouth-cover compat for Immersive Cigs.",
   "author": {
     "name": "OverlordZorn"
   },

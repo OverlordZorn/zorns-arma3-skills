@@ -5,6 +5,7 @@ My personal skills for [Claude Code](https://claude.com/claude-code), made for m
 | Skill | What it does |
 |---|---|
 | [`arma3-autotest`](skills/arma3-autotest/SKILL.md) | Write, run and read automated in-game tests. Uses the autotest mission and runner from [ZRN-Mod-Template](https://github.com/OverlordZorn/ZRN-Mod-Template). |
+| [`arma3-models`](skills/arma3-models/SKILL.md) | Build models for Arma 3 from code: p3d, model.cfg, materials and textures, checked before the game starts. Contains a p3d reader and writer, a checker and a starter model. |
 | [`arma3-mp-test`](skills/arma3-mp-test/SKILL.md) | Test in multiplayer: a local dedicated server with two clients, unattended, and rounds with players whose checklist is in the game. Uses the missions and runners from [ZRN-Mod-Template](https://github.com/OverlordZorn/ZRN-Mod-Template). |
 | [`arma3-screenshots`](skills/arma3-screenshots/SKILL.md) | Take screenshots in Arma 3 with no one at the game. Contains a template mission. |
 | [`cigs-mouth-cover`](skills/cigs-mouth-cover/SKILL.md) | Find headgear that covers the mouth, for [Immersive Cigs](https://github.com/CVO-Org/immersive-cigs-rewrite). |
