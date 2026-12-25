@@ -43,7 +43,7 @@ Models cost far more time to redo than to discuss. In this order, each step with
 3. Config entry (`references/model-cfg.md`), then `hemtt build`: "Binarized n files" and no warning. Binarizing needs Arma 3 Tools.
 4. Look at it without the game: the user can open the `.p3d` with its textures in the HEMTT extension of VS Code. For own pictures, render the finished `.p3d` in Blender (read it with `mlod.py`, so the picture shows what the game gets). Look at the pictures yourself before showing them. For layout tweaks this is enough, no Arma run.
 5. In the game, once per batch of changes: a `<subject>shots.VR` mission (skill `arma3-screenshots`) with front, sides, back, from standing height, 10 m away, every look, every moving part closed and open, at night if something glows, next to a vanilla object and a soldier. One look at a real map too: the VR ground is very bright.
-6. In the RPT, search for the model's name, `Subskeleton`, `Warnings in`, `Cannot load texture`, `No entry`. Unbinarized (`hemtt launch`) and binarized models can differ in their messages: check a binarized run before a release (`hemtt launch -b`).
+6. In the RPT, search for the model's name, `Shadow polygon`, `Subskeleton`, `Warnings in`, `Cannot load texture`, `No entry`. Unbinarized (`hemtt launch`) and binarized models can differ in their messages: check a binarized run before a release (`hemtt launch -b`).
 7. What can fail goes into the autotest (skill `arma3-autotest`): memory points exist (`selectionPosition` isn't `[0,0,0]`), animation sources move, `boundingBoxReal` has the planned size, the object stands on the ground.
 
 Build one part at a time and run the checker after each. A model that is wrong in five places at once is hard to read from a picture.
@@ -53,6 +53,7 @@ Build one part at a time and run the checker after each. A model that is wrong i
 - **Origin on the ground, `autocenter = 0`** in the first visual LOD and the geometry. Otherwise the game moves the origin to the middle, and every position in scripts and configs is off.
 - **Winding points inwards.** `(b-a) x (c-a)` and the stored normal both point into the body, the opposite of Blender. Wrong: the face is invisible from outside.
 - **Everything not looked at is made of closed, convex boxes** whose faces share their points, one `ComponentNN` selection each. A few boxes, not a copy of the visual model.
+- **The shadow volume is made of triangles only.** The game leaves out every quad, and the object gets a hard dark shape on its sunny side. Models built from an older copy of the starter have this mistake: run the current checker on them, split the quads in `out()` as `make_crate.py` does, and build again.
 - **The shadow volume is a little smaller than the model** and never cuts through a sloping face, or dark stripes appear on it.
 - **Bones of the geometry and shadow come first in the skeleton**, and the memory LOD holds the same bones too. Else: "Subskeleton index out of range".
 - **Every model has a `model.cfg` entry with its own skeleton**, even without bones. Without it the game uses the global `CfgModels >> Default`, which other mods break ("No entry ... default.sections").
@@ -66,6 +67,7 @@ Build one part at a time and run the checker after each. A model that is wrong i
 |---|---|---|
 | Invisible, or only the inside shows | winding | checker: "inside out", "winding"; turn the order of the points |
 | Facets on round parts, or soft corners on boxes | points shared or not | round: neighbours share points and use the averaged normal. Hard edge: own points per face |
+| Hard dark L or stripe on the sunny side, ground shadow starts away from the object; RPT: "Shadow polygon doesn't have 3 vertices" | quads in the shadow LOD | triangles only, see `out()` in `make_crate.py` |
 | Dark stripes on the surface | shadow volume touches or cuts the model | smaller shadow boxes |
 | "Warnings in ... shadow" | seen with thin separate boxes for a cabinet's legs, reason unknown | leave the thin parts out of the shadow |
 | Lid or door opens the wrong way | sign of `angle1` | change the sign |

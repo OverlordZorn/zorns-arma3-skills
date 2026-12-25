@@ -27,7 +27,7 @@ UV: v runs down, so `v = 1 - blender_v`.
 | Number | LOD | Holds |
 |---|---|---|
 | 1, 2, 3 | what you see, near to far | the shape. Property `autocenter = 0` in the first |
-| 1e4 | shadow volume | closed boxes, `#SharpEdges#` on all edges, no `ComponentNN`, no texture |
+| 1e4 | shadow volume | closed boxes **of triangles only**, `#SharpEdges#` on all edges, no `ComponentNN`, no texture |
 | 1e13 | geometry | `Component01` ..., mass, properties `autocenter = 0`, `class = house`, `map = hide` |
 | 1e15 | memory | points only, one named selection each |
 | 6e15 | view geometry | as the geometry: what blocks the AI's view and the cursor |
@@ -37,6 +37,7 @@ Notes:
 
 - **Triangles**: about 4,000 to 10,000 close up for something players stand in front of, roughly a quarter of it in LOD 2 and 200 to 1,000 in LOD 3. A small item: 50 to 300. Vanilla props of a similar size have about 2,000.
 - LOD 2 and 3 are the same script with details left out: give every part the last LOD it shows up in. Keep small dark or bright things (handset, lamp) one LOD longer, their disappearing is what one notices.
+- **Shadow: triangles only.** The game leaves out every face with four points (RPT: `Shadow polygon doesn't have 3 vertices - it has not been considered`). What is left isn't closed: a hard dark L or stripe lies on the side that faces the sun, and the shadow on the ground starts away from the object. All other LODs may have quads. Blender doesn't show the mistake, `check_p3d.py` does.
 - **Mass** in kg, spread over the points of the geometry LOD. Without it nothing collides.
 - **Memory points** for everything scripts need: hinges (two points each), action point, camera, lamp, sound, sockets, places where other objects are attached (origin, one point 10 cm ahead, one 10 cm above, that gives position and direction).
 - A small item that is only held or lies on the ground needs the visual, shadow and geometry LOD. Don't give it animated parts: an item has no animation sources, and the game writes a line into its log for each animation.
