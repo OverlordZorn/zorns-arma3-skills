@@ -69,7 +69,7 @@ Build one part at a time and run the checker after each. A model that is wrong i
 | Facets on round parts, or soft corners on boxes | points shared or not | round: neighbours share points and use the averaged normal. Hard edge: own points per face |
 | Hard dark L or stripe on the sunny side, ground shadow starts away from the object; RPT: "Shadow polygon doesn't have 3 vertices" | quads in the shadow LOD | triangles only, see `out()` in `make_crate.py` |
 | Dark stripes on the surface | shadow volume touches or cuts the model | smaller shadow boxes |
-| "Warnings in ... shadow" | seen with thin separate boxes for a cabinet's legs, reason unknown | leave the thin parts out of the shadow |
+| "Warnings in ... shadow" | seen with thin separate boxes for a cabinet's legs, reason unknown. Not reliable: the same model gave it in one run and not in the next | look at the shadow in the game. If it is right, ignore the message; else leave the thin parts out of the shadow |
 | Lid or door opens the wrong way | sign of `angle1` | change the sign |
 | Nothing collides, players walk through | no closed convex components, no mass | checker |
 | Bullets make no impact or go through | no fire geometry, or no surface in its material | `fire_*.rvmat` with `surfaceInfo` |
