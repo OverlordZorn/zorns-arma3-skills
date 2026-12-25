@@ -48,6 +48,9 @@ subjectshots_fnc_aim = {
     forceWeatherChange;
     showCinemaBorder false;
     cameraEffectEnableHUD false;
+    // the Windows key opens the ACE menu. If the game loses the focus with it, the menu stays open and may blur every later picture
+    ace_interact_menu_menuBackground = 0;
+    ace_interact_menu_menuBackgroundSelf = 0;
 
     // --- scene: away from the player, on the VR ground
     private _origin = (getPosATL player) vectorAdd [0, 40, 0];
