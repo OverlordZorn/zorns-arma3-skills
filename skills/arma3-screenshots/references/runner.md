@@ -1,11 +1,11 @@
 # A runner for large or sorted runs
 
-For a handful of pictures, `hemtt launch default <subject>shots` and reading the RPT is enough. Write a PowerShell runner (reference: `tools\headgear-faces.ps1` in Immersive Cigs, ~350 lines) when the run has hundreds of pictures, needs a second session, or the pictures should be scored and sorted.
+For a handful of pictures, `hemtt launch default <subject>shots` and reading the RPT is enough. Nothing moves them then: do it yourself right after the run. Write a PowerShell runner (reference: `tools\headgear-faces.ps1` in Immersive Cigs, ~350 lines) when the run has hundreds of pictures, needs a second session, or the pictures should be scored and sorted.
 
 ## What the runner does, in order
 
 1. **Refuse if Arma runs** (`Get-Process arma3_x64`) - plus the shared-machine checks of `arma3-autotest` (Ollama, other sessions).
-2. **Find the Screenshots folders**: `Documents\Arma 3\Screenshots\<folder>` and every `Documents\Arma 3 - Other Profiles\*\Screenshots\<folder>` (the game saves to the active profile). Remove pictures of an earlier run there; warn if the Screenshots folder is above ~150 MB (cap 250 MB).
+2. **Find the Screenshots folders**: `Documents\Arma 3\Screenshots\<folder>` and every `Documents\Arma 3 - Other Profiles\*\Screenshots\<folder>` (the game saves to the active profile). Remove pictures of an earlier run there. Read the cap from the profile (`maxScreenShotFolderSizeMB` in `<name>.Arma3Profile`, 250 without it) and refuse if the run doesn't fit under it, about 17 MB per picture at 3440 px. The whole Screenshots folder counts, also the pictures of other mods.
 3. **Make a run folder** `tools\<subject>\<yyyy-MM-dd_HHmm>_<profiles>\` (gitignored), write `profiles.txt` into it.
 4. **Launch** `hemtt launch <profiles> <subject>shots` (`Start-Process`), note the start time, wait up to 3 min for `arma3_x64` to appear.
 5. **While the game runs**, every few seconds move finished pictures into the run folder. A picture still being written is locked: `Move-Item -ErrorAction Stop` in a `try`, skip it, try again next round. Deadline (e.g. 60 min) -> `Stop-Process` and say so.

@@ -17,10 +17,24 @@ Patterns that proved themselves in ZEIC (self test, 24 suites) and CIGS (autotes
 - **Detail on failure:** pass the value you looked at (`check`'s 3rd argument) or use `checkEqual`. "FAIL T2.2" alone sends the reader into the code.
 - **Timeouts everywhere:** `autotest_fnc_waitFor` instead of bare `waitUntil`. A test is ended after its own timeout (default 120 s, 3rd entry of the test) and fails; give long tests a fitting one.
 - **`uiSleep`, not `sleep`,** where the game may be paused or there is no mission time.
+- **Wait in real time, measure in mission time.** `uiSleep`, `diag_tickTime` and the limit of `waitFor` run on while the game is slow or paused, sounds and effects don't. A length is a difference of `time`. On 2026-12-22 that was one of two causes why a check of the thunder's length failed in eight runs, sounds that belonged to the map were the other.
+- **Expected values from the config** where the mod defines them. A list that is written down on purpose, as a second opinion, changes in the same commit as the presets. Outdated lists failed three runs in December 2026.
+- **Count only your own objects.** The terrain and the game have some too (20 sound objects 2 to 3 km away on Altis). Remember what was there before, or limit the distance:
+
+```sqf
+private _before = allMissionObjects "#soundonvehicle";
+[_position] call myMod_fnc_strike;
+private _start = time;
+private _mine = (allMissionObjects "#soundonvehicle") - _before;
+private _gone = [{ (_this select { !isNull _x }) isEqualTo [] }, 20, _mine] call autotest_fnc_waitFor;
+["the sound ends", _gone] call autotest_fnc_check;
+["it lasts 5 s", abs (time - _start - 5) < 0.5, time - _start] call autotest_fnc_check;
+```
+
 - **Frame-exact checks unscheduled:** to check "queued, not done in the same frame", start it inside `isNil { ... }` so nothing runs in between (ZEIC T8.1).
 - **Skip, don't fail,** when the environment lacks what a test needs (mod, DLC, terrain): `["ZEN not loaded"] call autotest_fnc_skip` and `exitWith`.
 - **Messages** for context that isn't a check: `["spawned 5 houses at " + str _pos] call autotest_fnc_log` - shown indented under the test.
-- **Clean up:** delete spawned objects and groups, restore changed CBA settings (`CBA_settings_fnc_set` writes to the profile and persists), restore the player's gear. Exception: a suite meant for inspection may leave objects - say so in its header.
+- **Clean up:** delete spawned objects and groups, restore changed CBA settings (`CBA_settings_fnc_set` writes to the profile and persists), restore the player's gear, set the suite's globals to `nil`, end its sounds and particle sources, remove its event handlers and per-frame handlers. What stays behind fails the suites **after** it: on 2026-12-22 one leftover variable and one leftover sound cost two full runs. Settings count too: a wind simulation that the weather suite switched on changed the eye test of another suite, seen only in the full run. Exception: a suite meant for inspection may leave objects - say so in its header.
 - **Test area:** spawn fixtures on a grid away from the player, e.g. a helper `[_class, _index]` that places spot `_index` at `_origin vectorAdd [150 * (_index mod 8), 150 * floor (_index / 8), 0]`. Helpers go into `helpers\` under their own tag (`class autotest_helper` in `description.ext`, ZEIC's `autotest_helper_fnc_spawn`) - inside `autotest_suite` they would run as suites.
 - **Server and player:** suites run in SP preview, so both `isServer` and `hasInterface` are true. Don't guard a suite away by locality unless it really needs a dedicated server.
 
