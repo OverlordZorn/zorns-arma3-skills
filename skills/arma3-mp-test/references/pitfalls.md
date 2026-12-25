@@ -8,6 +8,8 @@ From the first rounds with ACRE Extended, 2026-12. "Assumed" means concluded or 
 |---|---|---|
 | Client hangs at the start screen, the server sees nobody | `-ip=127.0.0.1` on the server: server and client both use UDP port + 2 | No `-ip`. `loopback = 1` keeps others out |
 | The second client is kicked or the first one drops | Both use the same Steam account | `kickDuplicate = 0`, `BattlEye = 0` in `server.cfg` |
+| Client 1 never joins, its RPT says `SteamAPI initialization failed` | The runner was started from Claude's own tools (runs of 2026-12-22 and 25) | Start it from the app's Terminal panel |
+| The round hangs before client 1, the server's RPT repeats `You cannot play/edit this mission` | An addon that the mission needs isn't in the build: wrong branch or an old build (30 min on 2026-12-17) | Build the branch the mission belongs to. `watch-start.ps1 -Multiplayer` stops it at once |
 | The mission starts only with the first player | No `persistent` and `-autoInit` | Both are set by the runner. Needed to test an empty server |
 | Mission parameters have only their defaults | `-autoInit` skips the lobby (assumed) | Switch test modes on with a file in the PBO: `fileExists "scenario.txt"` |
 | Clients run at a few fps | Windows without focus are throttled | `-noPause`, small windows, low settings in their own `-cfg` |

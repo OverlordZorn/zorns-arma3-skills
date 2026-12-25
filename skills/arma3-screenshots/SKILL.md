@@ -58,6 +58,7 @@ Reference missions in Immersive Cigs (`.hemtt\missions\`):
 - Some post-process effects are left out (ColorInversion, FilmGrain, ColorCorrections).
 - Resolution = window size x sampling (3440 px wide window -> 3440 px PNG). PNG only.
 - The Screenshots folder is capped at **250 MB** (`maxScreenShotFolderSizeMB = 2000;` at the end of the `.Arma3Profile` raises it), and the game stops saving after **about 10 GB in one session**. Large runs: a runner moves the pictures out while the game runs, and resumes in a second session - `references/runner.md`.
+- **Pictures of a plain `hemtt launch` stay in that folder** and count for every later run of every mod. On Zorn's PC the cap is 10000 MB, and three runs lost pictures to it on 2026-12-23 and 25. Check the folder's size before a run, and move your own pictures out right after it. Never delete those of others.
 - Path relative to `<profile>\Screenshots\`, must end in `.png`. Write the backslash as `toString [92]` so no tool reads it as an escape: `#define FOLDER ("cigs_brands" + toString [92])`.
 - First person: worn items are usually out of view - use a scripted camera.
 
