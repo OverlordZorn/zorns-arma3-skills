@@ -102,6 +102,7 @@ Read `references/writing-tests.md` before writing a suite. A suite file returns 
 - Leave the game as you found it: restore settings, delete spawned objects (unless the suite is meant for inspection).
 - No screenshots in the autotest: they go into a separate `<subject>shots.VR` mission run on demand. Use the `arma3-screenshots` skill.
 - A test that needs window focus or moves the mouse goes into its own suite, so other runs can leave it out.
+- **A test that waits for the user shows the sign "your turn"**, white on red at the top of the screen, with what to do: `["Press F"] call autotest_fnc_yourTurn`. It stands exactly as long as the input is needed. No sign means the user can ignore the game. Details: `references/writing-tests.md`, "When the user has to act".
 
 ## Adding the setup to a mod
 
