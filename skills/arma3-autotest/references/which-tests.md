@@ -99,7 +99,7 @@ Five runs of 2026-12-16 never got as far as a test and took 37 minutes, four of 
 | Multiplayer: the server asks for client 1 (`START client1`) | 20 to 80 s after its start | after 5 min |
 | Multiplayer: the server hears from client 1 | 22 to 35 s after `START client1` | after 3 min |
 | `SteamAPI initialization failed` in a client's RPT | never | at once |
-| `You cannot play/edit this mission` in the server's RPT: an addon is missing, wrong build | never | at once |
+| `You cannot play/edit this mission` in the server's RPT: an addon is missing, wrong build | once (30 of 30 good rounds) | when it repeats, from the 3rd time |
 
 `scripts\watch-start.ps1` of this skill does that. Start it in the background right after the runner, with the same checkout. It works for shots missions too:
 
