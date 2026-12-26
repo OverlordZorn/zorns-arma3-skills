@@ -4,12 +4,23 @@ Arma is one slot for everybody, so a run should only contain what can still tell
 
 | When | Run |
 |---|---|
+| Asset-only change (icon, texture, model, stringtable) | Nothing: `hemtt check` + CI |
+| Small change in code: which symbol is shown, order of a list, position, colour | The one suite that checks it. None does: nothing |
 | Working on a feature, after a fix | Only what failed or expired, on the default modset |
-| **Final run before the merge** | Every **related** suite and multiplayer part, also those that passed before |
+| **Final run, once, right before the pull request is created** | Every **related** suite and multiplayer part, also those that passed before |
 | **Every few merges, and before every release** | **Everything**, on `main`: all suites without `-Suite`, all parts of the multiplayer round |
-| Asset-only change (textures, models, stringtable) | Nothing: `hemtt check` + CI |
 
 The full run is the safety net for what the final run leaves out. Without it the final run would have to contain everything.
+
+## Small changes
+
+On 2026-12-26 the ACE phone got new symbols, one wish of the user after the other. Four of them meant a run with all three suites each time (runs 239, 252, 253, 254, about 5 min each), and before one of them only three image files and the loop test had changed. The reason each time: a picture was needed, and the autotest takes it.
+
+- **"The whole addon is related" counts for the final run only.** In a mod or feature with one addon every suite is related to every change. While working, take the one suite that checks what you changed.
+- **Pictures come from a shots mission** (skill `arma3-screenshots`), not from the autotest. Until there is one, put the pictures into a suite of their own and run only that.
+- **Collect small wishes.** Build them, `hemtt check`, show the image file itself, and go on. One run when the user has no more of them.
+- **Name the news in the slot request:** what changed since the last pass, and what this run can show that the last one didn't. "Repeat of run 252" is not a reason. No answer: no run.
+- **Loop and measuring suites** leave the suite list when their question is answered, or every later run waits for them and fails on them.
 
 ## While working
 
@@ -55,13 +66,16 @@ It knows only the singleplayer suites. Multiplayer parts are in the last column 
 
 ## The final run
 
+Once, when the work is done and right before the pull request is created. Not after each step on the way there.
+
 1. Merge `main` in, commit everything, `hemtt check` clean.
 2. Confirm the single fixes first, with the smallest part that shows them. The final run comes **after** the last change, also after the fixes from a multiplayer round. Otherwise it is outdated before the merge.
 3. Singleplayer: `-Suite <all related suites>`. Multiplayer: every related part, without the words that shorten it.
 4. The PR names the suites and parts that ran, and the commit. The runners of 2026-12 still print "run all suites before a PR" next to a partial verdict: this page is newer.
 
-If it fails:
+If it fails, or something changes after it:
 - **The mod changes:** confirm the fix with the failed suite, then repeat the final run.
+- **Only assets change** (icon, texture, model, text): nothing to repeat.
 - **Only a test file changes:** repeat only that suite or part. The mod is the same, so the other results count. Say so in the PR.
 
 A PR that touches presets, mod compats or class inheritance still needs all suites on the big modset: there everything is related.
@@ -99,7 +113,7 @@ Five runs of 2026-12-16 never got as far as a test and took 37 minutes, four of 
 | Multiplayer: the server asks for client 1 (`START client1`) | 20 to 80 s after its start | after 5 min |
 | Multiplayer: the server hears from client 1 | 22 to 35 s after `START client1` | after 3 min |
 | `SteamAPI initialization failed` in a client's RPT | never | at once |
-| `You cannot play/edit this mission` in the server's RPT: an addon is missing, wrong build | never | at once |
+| `You cannot play/edit this mission` in the server's RPT: an addon is missing, wrong build | once (30 of 30 good rounds) | when it repeats, from the 3rd time |
 
 `scripts\watch-start.ps1` of this skill does that. Start it in the background right after the runner, with the same checkout. It works for shots missions too:
 

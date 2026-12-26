@@ -37,10 +37,10 @@ Arma is one shared slot on the machine. Read `references/shared-machine.md` befo
 Run from the repo root (PowerShell):
 
 ```powershell
-.\tools\autotest.ps1                 # default modset
+.\tools\autotest.ps1                 # default modset, ALL suites: not while working
 .\tools\autotest.ps1 rhs             # another modset (launch profile)
 .\tools\autotest.ps1 -Quick          # no rebuild (hemtt launch -Q)
-.\tools\autotest.ps1 -Full           # the lines of passed tests too
+.\tools\autotest.ps1 -Full           # the lines of passed tests too (says nothing about which suites run)
 .\tools\autotest.ps1 -Rpt last       # don't launch: read the newest RPT again
 .\tools\autotest.ps1 default -Suite barrel,cough   # only these suites (names from description.ext >> autotest_suite)
 .\tools\autotest.ps1 default -WaitMinutes 120     # wait for a free slot (no game, no Ollama model) instead of refusing
@@ -48,7 +48,12 @@ Run from the repo root (PowerShell):
 
 The template runner (since the shared-machine PR) refuses while Arma runs or an Ollama model is loaded, waits with `-WaitMinutes` (random delay + second check built in; `-NoGpuCheck` skips Ollama), builds instead of `-Quick` when the junction points at another checkout, and reads the RPT matching its own game's start time. A mod on an older template sync lacks this: use the wait loop from `references/shared-machine.md`.
 
-- **Which suites: read `references/which-tests.md`.** While working, only what failed or whose pass has expired (`-Suite`). The final run before the merge has every related suite: those of the changed addons and of every addon that needs them. All suites run every few merges on `main` and before every release. The big modset (heavy mod packs, 15-27 min load) only when the change touches presets, compats or class inheritance.
+- **No full run for a small change.** A run without `-Suite`, or with every suite of the addon, comes once on a branch: right before the pull request is created. Until then:
+  - Only an icon, texture, model or text changed: no run at all.
+  - A small change in code (which symbol is shown, order of a list, position, colour): the one suite that checks it, `-Suite <name>`. No suite checks it: no run.
+  - You need a picture: a shots mission, never the autotest.
+  - The user asks for one small thing after the other: collect them, one run for all.
+- **Which suites: read `references/which-tests.md`.** While working, only what failed or whose pass has expired (`-Suite`). The final run, right before the pull request is created, has every related suite: those of the changed addons and of every addon that needs them. All suites run every few merges on `main` and before every release. The big modset (heavy mod packs, 15-27 min load) only when the change touches presets, compats or class inheritance.
   `scripts\related-suites.ps1 -Root <checkout>` prints the related ones with the reason, `scripts\preflight.ps1 -Root <checkout>` looks for what would waste the run. Both only read.
 - **Watch the start:** run `scripts\watch-start.ps1 -Root <checkout>` of this skill in the background next to the runner. It stops the game when the mission hasn't written a line after 3 minutes, also for shots missions.
 - A `-Suite` run says so: the verdict reads `Verdict: PASSED (PARTIAL: only cough) - ...` in yellow (FAILED stays red), the RPT's INIT line starts with `PARTIAL run:` and the DONE line ends with `- partial: <suites>`. Test ids stay the same as in a full run (T09.01 is still T09.01). An unknown suite name stops the runner before the launch and lists the suites.

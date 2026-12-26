@@ -269,6 +269,7 @@ foreach ($a in @($hitAddons.Keys)) {
 }
 
 "Changed: $from"
+"  This is the list for the final run, right before the pull request. While working: only the suite that checks the change"
 "  Addons: $(if ($hitAddons.Count) { ($hitAddons.Keys | ForEach-Object { "$_ ($($hitAddons[$_]))" }) -join ', ' } else { 'none' })"
 if ($ignored) { "  Not counted: $ignored files (build number, textures, texts, docs, tools, other missions)" }
 $reached = Get-Reached @($hitAddons.Keys | Where-Object { $_ -in $addons })
@@ -312,3 +313,5 @@ foreach ($m in $missions) {
         "  Only if you know that $(($allOf[$m.Name] -split ' ')[0]) can't matter to the others: -Suite $($few.Suite -join ',')"
     }
 }
+
+exit 0    # not the exit code of the last git call, which fails for a file that is new

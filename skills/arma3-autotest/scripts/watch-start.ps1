@@ -145,8 +145,8 @@ while ($true) {
         $srv = Find-Game "mptest-local\$($run.Name)\server"
         if (-not $srv) { Write-Host 'The round ended before client 1 was in the mission'; exit 1 }
         $log = Get-ChildItem -LiteralPath (Join-Path $run.FullName 'server') -Filter '*.rpt' -ErrorAction SilentlyContinue | Select-Object -First 1
-        # logged over and over while the server waits for a mission it can't load
-        if ($log -and (Read-Shared $log.FullName) -match 'You cannot play/edit this mission') {
+        # logged over and over while the server waits for a mission it can't load, once in every healthy round too
+        if ($log -and [regex]::Matches((Read-Shared $log.FullName), 'You cannot play/edit this mission').Count -ge 3) {
             Stop-Dead $srv 'the server cannot load the mission, an addon is missing (wrong build or branch?)'
         }
         # normal is 20 to 80 s
