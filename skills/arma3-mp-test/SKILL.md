@@ -55,7 +55,7 @@ Read `references/shared-machine.md` of the skill `arma3-autotest` first: one Arm
 - **Start it from the app's Terminal panel.** Started from Claude's own tools, the clients have no Steam and nobody joins (seen again on 2026-12-22 and 25).
 - RPTs and the report are in `.hemttout\mptest-local\<time>\`. Read the report, then the RPT at the failed line.
 - The runner closes only what it started, and removes its mission from `MPMissions`.
-- **Watch the start:** run `scripts\watch-start.ps1 -Root <checkout> -Multiplayer` of the skill `arma3-autotest` in the background next to the runner. It ends the round at once when client 1 has no Steam, after 3 minutes when client 1 isn't in the mission, and after 5 when the server never asked for it.
+- **Watch the start:** run `scripts\watch-start.ps1 -Root <checkout> -Multiplayer` of the skill `arma3-autotest` in the background next to the runner. It ends the round at once when client 1 has no Steam or the server can't load the mission, and after 3 minutes when client 1 isn't in it.
 
 ### Which parts
 
