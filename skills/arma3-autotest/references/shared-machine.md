@@ -36,6 +36,19 @@ Why it matters: the runner reads the newest RPT written after its start. Two gam
 ## Waiting on the game, not on hemtt
 `hemtt launch` sometimes returns while the game still runs, sometimes only after it quit. Wait on the `arma3_x64` process (its PID) with a deadline, and kill it at the deadline, or a hung game stays open all night. The runner does this; a hand-rolled launch (e.g. a shots mission) must too.
 
+## Several runs waiting: the short ones first
+Whoever hands out the slot gives it to the run with the shortest expected time, if nothing speaks against it. If something goes wrong while nobody is at the PC, more results are in by then.
+- A priority the user has set, or a run that needs the result of another one, comes before that.
+- A running test is never interrupted for a shorter one, and a long run is not split up for this.
+- Ask for the slot with the time you really expect and the maximum. On 2026-12-26 a multiplayer round was announced with 80 min and took 20.
+
+## Is the run still making progress?
+Check at least every 10 minutes, best with a script in the background. An open game says nothing: on 2026-12-26 all tests were done after 49 min, then the game stayed open for another 97 min and blocked every run after it.
+- **New lines in the RPT are the sign of life.** The longest pauses in healthy runs of that day: 81 s in an autotest of 260 tests, 60 s on the server of a multiplayer round. No new line for 5 min: probably stuck. Loading a big modset can take longer.
+- **Multiplayer: count all RPTs of the round together.** A single client can be silent for 8 min while the round goes on.
+- **Tests done, game still open:** 2 min after the `[ AUTOTEST ] [ DONE  ]` line the game should be gone. The results are complete, only the quitting hangs. Seen after `mission still running 10 s after endMission - forcing the end`.
+- **Then:** save the last lines of the RPT, and close only the process your own run started. Another session's run: tell that session. The user's own game: never.
+
 ## Worktrees and the file-patching junction
 `hemtt launch` points the file-patching junction (`<Arma 3 dir>\<prefix>\<mod>`, e.g. `...\Arma 3\zrn\cigs`) at the checkout that launched last. `-Quick` (`hemtt launch -Q`) doesn't reset it: the game then loads config from your PBOs but scripts from another worktree, and the tests show old behaviour.
 - Never use `-Quick` when other sessions or worktrees may have launched since your last build.
