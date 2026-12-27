@@ -79,6 +79,7 @@ Reference missions in Immersive Cigs (`.hemtt\missions\`):
 | No pictures, RPT says `shot|x|true` or `false` | HDR < 16 or `-profiles` | Video settings HDR medium+, launch without `-profiles` |
 | Picture shows the previous view | Scene changed before the file was written | The 2-frame wait after `screenshot` |
 | Blurry picture | Shot right after `camCommit 0` | `uiSleep 0.6` before the shot |
+| **Every** picture blurry from one point on | A menu with a blurred background is open. Likely with ACE: the Windows key opens its menu, the game loses the focus, the menu stays open, and the setting "background" is on blur | Set `ace_interact_menu_menuBackground` and `...menuBackgroundSelf` to 0 in `init.sqf`, after `cba_settings_ready` |
 | Grey / low-res textures | Textures still streaming | ~1 s after camCreate or a look change |
 | Pictures stop mid-run, `screenshot failed` | 250 MB folder cap or ~10 GB session cap | Move pictures out during the run, `-Resume` (`references/runner.md`) |
 | Game stuck, some pictures missing | Modal "Warning Message" (e.g. `removeItems` on CfgGlasses) | Fix the call; it blocks until clicked |

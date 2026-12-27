@@ -76,6 +76,9 @@ class Lod:
                 self.face([pt(c) for c in cs], n, [(0, 1), (1, 1), (1, 0), (0, 0)], tex, mat, sels)
 
     def out(self, res, props=(), mass=None, sharp=False, uv=True):
+        if res == SHADOW:       # triangles only, the game leaves out every other face: "Shadow polygon doesn't have 3 vertices"
+            self.faces = [dict(f, verts=[f["verts"][0], f["verts"][i], f["verts"][i + 1]], spare=[[0, 0, 0.0, 0.0]])
+                          for f in self.faces for i in range(1, len(f["verts"]) - 1)]
         names = sorted({n for s in self.psel for n in s} | {n for f in self.faces for n in f["sel"]})
         pts = [dict(pos=p, flag=0, sel={n: 1 for n in s}, mass=mass / len(self.points) if mass else None) for p, s in zip(self.points, self.psel)]
         tags = []
