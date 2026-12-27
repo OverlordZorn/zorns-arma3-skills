@@ -1,6 +1,6 @@
 ---
 name: arma3-screenshots
-description: Take screenshots in Arma 3 automatically, with no one at the game - a separate <subject>shots.VR mission (HEMTT launch profile, chained last) that sets up a scene, points a scripted camera at it, saves PNGs with the screenshot command and quits by itself, plus optional PowerShell runners that move, sort and score the pictures. Use when a feature needs pictures to review (new brand/texture/model, a vending machine, lighters, headgear faces), when adding or changing a *shots.VR mission, when pictures come out blurry, show the previous view, are missing or stop mid-run, or when building a runner that compares pictures. Built from Immersive Cigs (brandshots, lightershots, vendingshots, headgear).
+description: Take screenshots in Arma 3 automatically, with no one at the game - a separate <subject>shots.VR mission (HEMTT launch profile, chained last) that sets up a scene, points a scripted camera at it, saves PNGs with the screenshot command and quits by itself, plus optional PowerShell runners that move, sort and score the pictures. Use when a feature needs pictures to review (new brand/texture/model, a vending machine, lighters, headgear faces), when adding or changing a *shots.VR mission, when pictures come out blurry, show the previous view, are missing or stop mid-run, when building a runner that compares pictures, or when a change needs a short video (movement, an effect, for a pull request or to judge its timing). Built from Immersive Cigs (brandshots, lightershots, vendingshots, headgear).
 ---
 
 # Arma 3 screenshots, unattended
@@ -85,6 +85,10 @@ Reference missions in Immersive Cigs (`.hemtt\missions\`):
 | Head turned away in face shots | Idle animation turns the head | Aim from `eyeDirection`, not `getDir`; freeze the unit |
 | Game stays on the debriefing | `debriefing` not 0 | `debriefing = 0` in `description.ext` |
 | Mission starts twice | Eden preview re-runs `init3DEN.sqf` | Flags in `uiNamespace` (template does it) |
+
+## A video instead of pictures
+
+When the change is a movement or an effect (breath, smoke, an animation), or you want to judge its timing yourself: `references/video.md`. The mission is built like a shots mission, `scripts\record-mission.ps1` records the screen, `scripts\cut-video.ps1` cuts the scenes and makes a sheet of pictures you can read. Arma has to be in front the whole time, so the user can't use the PC.
 
 ## When to run
 
