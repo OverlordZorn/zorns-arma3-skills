@@ -93,6 +93,8 @@ public static class GameWindow {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   // x, y, width, height of the picture without the window frame, in screen pixels
   public static int[] Client(IntPtr h) { RECT r; GetClientRect(h, out r); PT p = new PT(); ClientToScreen(h, ref p); return new int[] { p.X, p.Y, r.R, r.B }; }
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
+  public static string FrontClass() { var s = new System.Text.StringBuilder(256); GetClassName(GetForegroundWindow(), s, 256); return s.ToString(); }
   public static uint FrontPid() { uint p; GetWindowThreadProcessId(GetForegroundWindow(), out p); return p; }
   public static void Raise(IntPtr h) {
     uint p; uint other = GetWindowThreadProcessId(GetForegroundWindow(), out p); uint me = GetCurrentThreadId();
@@ -114,6 +116,19 @@ $encoder = if ($nvenc) { '-c:v h264_nvenc -preset p5 -rc constqp -qp 14' } else 
 $dev = Join-Path $Root '.hemttout\dev'
 function Test-Own([string] $text) { $text.Replace('/', '\').IndexOf($dev, [StringComparison]::OrdinalIgnoreCase) -ge 0 }
 function Find-Rpt { Get-ChildItem $RptDir -Filter '*.rpt' | Where-Object { $_.LastWriteTime -gt $start -and (Test-Own ((Get-Content -LiteralPath $_.FullName -TotalCount 6 -Encoding UTF8) -join ' ')) } | Sort-Object CreationTime | Select-Object -Last 1 }
+# Who is in front instead of the game. No window title: it can hold private text.
+function Get-FrontText {
+    $id = [GameWindow]::FrontPid(); $class = [GameWindow]::FrontClass()
+    if (-not $id) { return 'no window is in front' }
+    $p = Get-CimInstance Win32_Process -Filter "ProcessId = $id"
+    $parent = if ($p) { (Get-CimInstance Win32_Process -Filter "ProcessId = $($p.ParentProcessId)").Name }
+    "in front: $($p.Name) (pid $id, window class $class, started by $(if ($parent) { $parent } else { 'a program that has ended' }))"
+}
+# Windows has no front window for a moment while it switches: only a second look counts then
+function Test-LostFocus {
+    if ([GameWindow]::FrontPid() -eq 0) { Start-Sleep -Milliseconds 100 }
+    [GameWindow]::FrontPid() -ne $game.Id
+}
 function Stop-Recording {
     if ($rec -and -not $rec.HasExited) {
         # q lets ffmpeg finish the file
@@ -149,7 +164,7 @@ try {
             if (-not (Select-String -LiteralPath $rpt.FullName -Pattern $StartPattern -Quiet)) { continue }
             $window = $game.MainWindowHandle
             if ([GameWindow]::FrontPid() -ne $game.Id) { [GameWindow]::Raise($window); Start-Sleep -Milliseconds 500 }
-            if ([GameWindow]::FrontPid() -ne $game.Id) { $problem = 'Arma is not in front, nothing recorded'; break }
+            if ([GameWindow]::FrontPid() -ne $game.Id) { $problem = "Arma is not in front, nothing recorded; $(Get-FrontText)"; break }
             $c = [GameWindow]::Client($window)
             # the largest part with the wanted ratio, in even numbers
             $h = [math]::Min($c[3], [math]::Floor($c[2] / $Aspect)); $h -= $h % 2
@@ -169,7 +184,7 @@ try {
             if ($h -lt 720) { "NOTE: only $h pixels high, the video gets blurry" }
         } elseif (-not $stopped) {
             # focus first: the game stays in front for a moment after the stop line
-            if ([GameWindow]::FrontPid() -ne $game.Id) { Stop-Recording; $stopped = $true; $problem = 'Arma lost the focus, recording stopped. The end of the file may show another window' }
+            if (Test-LostFocus) { $front = Get-FrontText; Stop-Recording; $stopped = $true; $problem = "Arma lost the focus, recording stopped. The end of the file may show another window; $front" }
             elseif (Select-String -LiteralPath $rpt.FullName -Pattern $StopPattern -Quiet) { Stop-Recording; $stopped = $true; 'recording stopped by the mission' }
             elseif ($rec.HasExited) { $stopped = $true; $problem = "the recording ended before the line '$StopPattern': -MaxSeconds $MaxSeconds too short, or ffmpeg failed" }
         }

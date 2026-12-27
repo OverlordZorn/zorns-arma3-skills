@@ -2,7 +2,7 @@
 
 For what a still picture can't show: movement, timing, an effect that comes and goes. Two uses:
 
-- **For the pull request:** 5 to 15 s that show the change. First used for ACE's visible breath (2026-12-27).
+- **For the pull request:** 5 to 15 s that show the change. First used for ACE's visible breath and the explosives timer (2026-12-27).
 - **To judge a test yourself:** you can't watch a video, but you can read a sheet of pictures at a fixed time step. It shows whether something moves, in which order and how fast. It doesn't show sound, and nothing shorter than the time step.
 
 One still picture is enough? Then take a screenshot, it needs no focus.
@@ -45,7 +45,7 @@ uiSleep 3;                                      // before the game closes, or th
 - **The black pictures are the cut marks.** The script finds them in the recording, so no clocks have to be compared.
 - **Several backgrounds in one run.** The background decides whether an effect can be seen at all (white breath needs something dark behind it). Record 2 or 3 and pick the best, a second run costs the PC again.
 - Trigger the effect yourself, at a fixed time in the scene. Don't wait for chance.
-- Keep each scene short, 5 to 10 s.
+- Keep each scene short, 5 to 10 s. A GIF of 14 s only just fits under GitHub's limit.
 
 ## 2. Record
 
@@ -58,7 +58,7 @@ In the background, from anywhere. `scripts\` is in this skill's folder:
 It checks that no Arma runs and no Ollama model is loaded, launches `hemtt launch default subjectshots`, waits for the `ready` line, brings the game to the front, records until `recorded`, and waits for the game to quit. The result is in `.hemttout\video\<mission>\` of the checkout.
 
 - The last line is `RECORDED` (exit code 0), `FAILED` with the reason (1) or `BUSY` (2, nothing started).
-- If the game loses the focus, the recording stops and the run fails.
+- If the game loses the focus, the recording stops and the run fails. The last line names the program that is in front instead. It happened in the first run of the explosives timer, the second one was fine.
 - Options: `-Modset`, `-HemttArgs '-b -F'` (ACE needs binarize and no file patching), `-RemoveLink` (deletes the link in the Arma folder, only if it points to this checkout), `-Screen 1` (the game is on another screen), `-MaxSeconds` (default 120).
 
 ## 3. Cut
@@ -67,7 +67,11 @@ It checks that no Arma runs and no Ollama model is loaded, launches `hemtt launc
 & '<skill>\scripts\cut-video.ps1' -Raw C:\repos\my-mod\.hemttout\video\subjectshots\subjectshots-raw.mkv -Names wall,noon,evening
 ```
 
-One `<name>.mp4` (720p, no sound) and one `<name>-sheet.png` per scene. The number of names has to match the number of scenes. A night scene can be taken for black: lower `-Black`.
+One `<name>.gif` and one `<name>-sheet.png` per scene. The number of names has to match the number of scenes. A night scene can be taken for black: lower `-Black`.
+
+- **`-Crop 1300:1050:587:342`** (width:height:x:y in pixels of the recording) cuts away empty border, so the subject gets larger. It depends on the scene: cut once without it, look, then again with `-Only wall -Crop ...`.
+- **The size:** GitHub takes a GIF up to 10 MB. The script starts with 720 px and 20 pictures per second. If the file gets too large, it takes fewer pictures, then a smaller size (`-MaxMB`, default 10). Ground with a lot of detail and long scenes cost the most: three scenes of 14 s came out at 9 to 10 MB with 12 to 17 pictures per second.
+- **`-Format mp4`** or `both`: 720p, sharper and smaller (about 4 MB for 14 s), but it doesn't play by itself.
 
 ## 4. Look at it, always
 
@@ -80,16 +84,16 @@ Read every `<name>-sheet.png` with the Read tool. The pictures go from left to r
 For a closer look at a moment, make a sheet of that second alone:
 
 ```powershell
-ffmpeg -ss 2 -t 1 -i wall.mp4 -vf "fps=30,scale=480:-2,tile=6x5" -frames:v 1 detail.png
+ffmpeg -ss 2 -t 1 -i wall.gif -vf "fps=15,scale=480:-2,tile=5x3" -frames:v 1 detail.png
 ```
 
 ## 5. Hand it over
 
-Send the best video with SendUserFile and say which scenes there are. **The user drags the file into the text of the pull request**, on GitHub in the browser; the video then plays in the text. Don't commit videos to the repository. MP4 instead of GIF: a GIF has only 256 colours, which ruins smoke and sky. GitHub takes videos up to 10 MB on a free plan, a scene of 10 s has about 2 MB.
+Send the best GIF with SendUserFile and say which scenes there are. Zorn prefers GIFs for pull requests: they play by themselves in the text. **The user drags the file into the text of the pull request**, on GitHub in the browser. Don't commit videos to the repository.
 
 The raw recording is large, delete your own when the user has the video.
 
 ## What isn't tried yet
 
-- The two scripts in a real run. They are made from the script that recorded ACE's breath; what is new was only tested with a stand-in for the game: stopping at `recorded`, stopping when the focus is lost, x264. Take this line out after the first good run.
+- The x264 way, for a PC without an NVIDIA card, in a real run.
 - `gfxcapture`, a newer ffmpeg source that records one window instead of the screen. If it works with Arma, no other window could get into the video.
