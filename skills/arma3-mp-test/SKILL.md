@@ -76,6 +76,7 @@ Order matters: **empty server → client 1 → change something → client 2 joi
 - A player who leaves: `"STOP client2" call _fnc_runner`. The runner closes that client and doesn't count it as a crash. Then wait until the server has one player less, and send that client nothing more.
 - **Check the test conditions first.** If the test is "they only reach each other with the feature", measure without it before. Otherwise a PASS says nothing.
 - Log raw values and their course over time, not only PASS or FAIL. A bare FAIL costs another whole round.
+- **Give every check its own name**: the details up to the first ` | `. The report takes two checks with the same name on one machine for one that was repeated. In a player round the later PASS then wins over the FAIL, and older runners do that in the local round too.
 - For every bug you fix, keep one fixed case, switched on with `-Options` if it is slow.
 
 ### A round for one feature
