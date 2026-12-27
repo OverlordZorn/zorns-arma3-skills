@@ -60,3 +60,21 @@ For a second environment (e.g. Altis for stress tests on real buildings, ZEIC):
 3. Run it: `.\tools\autotest.ps1 default -Mission autotest_altis`.
 - Flat, empty test area on Altis: the salt lake near Almyra (ZEIC uses `[23500, 18200, 0]`). Check flatness in a setup step (`surfaceNormal` at each spot) and skip if it isn't.
 - VR stays the default: loads fastest and has nothing in the way.
+
+## When the user has to act
+
+The user often has several games and sessions on the screen and must see at a glance: is this for me, or can I ignore it? So every test, mission or script that waits for a person shows a sign on the HUD: big, white on red, at the top centre, with one sentence on what to do.
+
+```sqf
+["Open the phone (Home key)"] call autotest_fnc_yourTurn;
+private _opened = [{ !isNull (uiNamespace getVariable ["mymod_phone", displayNull]) }, 60] call autotest_fnc_waitFor;
+[] call autotest_fnc_yourTurn;                       // done: take it away at once
+["opened within 60 s", _opened] call autotest_fnc_check;
+```
+
+- **Only while input is needed.** A sign that stands during automatic parts is soon ignored. The framework takes it away when the test ends, also after a timeout or a script error.
+- **Also for "hands off":** `["Don't touch the mouse for 20 s"]`, if a test needs the real mouse or the focus.
+- **Always with a time limit**, and a clear result when nobody was there.
+- `test.VR` and `mptest.VR` show it by themselves as long as a task waits for this player. The type `wait` marks a task the game decides alone.
+- A sign inside the game can't be seen when its window is covered. Tell the user in the chat too, before the start.
+- The mod's framework has no `yourTurn` yet: copy `fn_yourTurn.sqf` from ZRN-Mod-Template and add it to `CfgFunctions`. Own missions and runners without the framework do the same.
